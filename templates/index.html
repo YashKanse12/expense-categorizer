@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Smart Expense Categorizer</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=4">
+</head>
+<body>
+  <h1>Smart Expense Categorizer</h1>
+
+  <form method="post" action="/">
+    <textarea name="text" rows="4" cols="50" placeholder="Paste an SMS or a bank narration" required></textarea>
+    <button type="submit">Categorize</button>
+  </form>
+
+  <div class="chips">
+    {% for c in categories %}
+      <span class="chip">{{ icons.get(c, '') }} {{ c }}</span>
+    {% endfor %}
+  </div>
+
+  {% if saved %}
+    <p>Saved as {{ icons.get(saved, '') }} {{ saved }}. Thank you!</p>
+  {% endif %}
+
+  {% if result %}
+  <h2 class="{% if result.category == 'Not sure' or result.category == 'No merchant found' %}unsure{% endif %}">{{ icons.get(result.category, '') }} {{ result.category }}</h2>
+  {% if result.merchant %}<p>Merchant: {{ result.merchant }}</p>{% endif %}
+  {% if result.amount is not none %}<p>Amount: Rs {{ result.amount }}</p>{% endif %}
+  {% if result.type %}<p>Type: {{ result.type }}</p>{% endif %}
+  {% if result.confidence is not none %}<p>Confidence: {{ result.confidence }}</p>{% endif %}
+
+  {% if result.merchant %}
+  <details {% if result.category == "Not sure" %}open{% endif %}>
+    <summary>Wrong category?</summary>
+    <form method="post" action="/correct">
+      <input type="hidden" name="text" value="{{ result.merchant }}">
+      <select name="category" required>
+        <option value="" selected disabled>Select category...</option>
+        {% for c in categories %}
+          <option value="{{ c }}">{{ icons.get(c, '') }} {{ c }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit">Save correction</button>
+    </form>
+  </details>
+  {% endif %}
+  {% endif %}
+
+</body>
+</html>
